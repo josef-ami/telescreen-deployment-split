@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telescreen split panel</title>
+<meta name="claude:search" content="An interactive calculator for a TV audience panel that mixes camera homes and camera-free homes. Two sliders set the panel size and the camera share; charts show the value of better audience information in taka for an advertiser, a media agency or a TV channel, beside hardware cost and two risks. Dark theme with gold and teal charts, like a financial what-if tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0A0B10;--card:#171A23;--rule:#2C3140;--ink:#F3F0E8;--soft:#C3C8D4;--mute:#8E96A8;--acc:#FFD000;--cam:#B98F00;--free:#1792AA}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-bottom:1px solid var(--rule);padding:22px 0 18px}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0}
+.by{color:var(--mute);font-size:14px}
+.lede{color:var(--soft);max-width:70ch;margin-top:10px}
+</style>
+<header><div class="wrap">
+<div><h1>How many Telescreen homes need a camera?</h1>
+<p class="lede">Move the two sliders. The charts show what better audience data is worth to each kind of buyer, what the panel's hardware costs, and the two risks that change with the split.</p></div>
+<p class="by">Advanced AI Lab · Telescreen</p>
+</div></header>
+
+<style>
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px 32px;padding:22px 0 8px}
+.sl label{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.sl label b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:28px;color:var(--acc);line-height:1}
+.sl small{color:var(--mute);font-size:14px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:4px 0;background:transparent}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.split{display:flex;height:34px;border-radius:6px;overflow:hidden;gap:2px;margin-top:4px}
+.split div{display:flex;align-items:center;padding:0 10px;font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden}
+.split .c{background:var(--cam)}.split .f{background:var(--free)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.tabs button{font:600 16px "Fira Sans",sans-serif;color:var(--soft);background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);color:#0A0B10;border-color:var(--acc)}
+.who{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:end;background:var(--card);border-radius:10px;padding:16px 18px}
+.who p{color:var(--soft)}
+.bud label{display:block;font-size:14px;color:var(--mute)}
+.bud span{display:flex;align-items:center;gap:8px;font-weight:600}
+.bud input{font:600 18px "Fira Sans",sans-serif;width:120px;padding:8px 10px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);min-height:44px}
+.note{grid-column:1/-1;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.who{grid-template-columns:1fr}}
+</style>
+<section class="wrap">
+<div class="ctl">
+<div class="sl"><label for="n">Panel size <b id="nOut">1,000</b></label>
+<input id="n" type="range" min="0" max="5000" step="50" value="1000" aria-describedby="nHelp">
+<small id="nHelp">Homes in the panel, 0 to 5,000</small></div>
+<div class="sl"><label for="s">Camera homes <b id="sOut">30%</b></label>
+<input id="s" type="range" min="0" max="100" step="1" value="30">
+<div class="split" aria-hidden="true"><div class="c" id="barC"></div><div class="f" id="barF"></div></div></div>
+</div>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="who"><p id="decision"></p>
+<div class="bud"><label for="bud" id="budLab"></label><span>Tk <input id="bud" type="number" min="0" step="1" inputmode="decimal"> crore</span></div>
+<p class="note" id="budNote"></p></div>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;padding:22px 0}
+.tile{background:var(--card);border-radius:10px;padding:16px 18px}
+.tile .k{font-size:14px;color:var(--mute)}
+.tile .big{font-size:clamp(28px,3vw,38px);line-height:1.05;margin:6px 0 4px}
+.tile.v{background:var(--acc);color:#0A0B10}.tile.v .k,.tile.v .s{color:#3b3000}
+.tile .s{font-size:14px;color:var(--soft)}
+.rec{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;border:1px solid var(--rule);border-radius:10px;padding:14px 18px}
+.rec p{flex:1 1 360px;color:var(--soft)}.rec strong{color:var(--ink)}
+.rec button{font:600 15px "Fira Sans",sans-serif;background:transparent;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+</style>
+<section class="wrap">
+<div class="tiles">
+<div class="tile v"><p class="k">Value of better information, a year</p><p class="big" id="tV">–</p><p class="s" id="tVs"></p></div>
+<div class="tile"><p class="k">Hardware, one-off</p><p class="big" id="tC">–</p><p class="s" id="tCs"></p></div>
+<div class="tile"><p class="k">Risk: privacy backlash</p><p class="big" id="tP">–</p><p class="s">Camera homes that could object or leave</p></div>
+<div class="tile"><p class="k">Risk: viewers left unnamed</p><p class="big" id="tU">–</p><p class="s" id="tUs"></p></div>
+</div>
+<div class="rec"><p id="recTxt"></p><button id="recBtn" type="button">Use this split</button></div>
+</section>
+
+<style>
+.charts{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;padding:22px 0}
+.panel{background:var(--card);border-radius:10px;padding:16px 18px;position:relative}
+.panel h2{font-size:24px;line-height:1.1;margin:0 0 4px}
+.panel .sub{font-size:14px;color:var(--soft);margin-bottom:8px}
+.side{display:grid;gap:18px}
+svg.ch{display:block;width:100%;height:300px;overflow:visible}
+#c1{height:500px}@media(max-width:900px){#c1{height:300px}}
+.side svg.ch{height:190px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft);margin-top:6px}
+.lg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.tip{position:absolute;pointer-events:none;background:#0A0B10;border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.4;color:var(--ink);opacity:0;transition:opacity .1s;white-space:nowrap;z-index:2}
+@media(max-width:900px){.charts{grid-template-columns:1fr}}
+</style>
+<section class="wrap charts">
+<div class="panel"><h2>Value as the camera share changes</h2>
+<p class="sub" id="c1sub"></p>
+<svg class="ch" id="c1" role="img" aria-label="Value of information by camera share"></svg>
+<div class="lg"><span><i style="background:rgba(255,208,0,.35);outline:2px solid var(--acc)"></i>Value, worst to best recognition by camera-free homes</span><span><i style="background:none;border-top:2px dashed var(--mute);height:0"></i>Perfect information</span></div>
+<div class="tip" id="tip1"></div></div>
+<div class="side">
+<div class="panel"><h2>Hardware cost</h2><p class="sub">One-off, all homes, Tk crore, by camera share</p>
+<svg class="ch" id="c2" role="img" aria-label="Hardware cost by camera share"></svg><div class="tip" id="tip2"></div></div>
+<div class="panel"><h2>Risks</h2><p class="sub">Homes exposed, by camera share</p>
+<svg class="ch" id="c3" role="img" aria-label="Risks by camera share"></svg>
+<div class="lg"><span><i style="background:var(--cam)"></i>Camera homes (privacy backlash)</span><span><i style="background:var(--free)"></i>Homes' worth of viewers left unnamed</span></div><div class="tip" id="tip3"></div></div>
+</div>
+</section>
+
+<section class="wrap charts" style="padding-top:0">
+<div class="panel"><h2>What more homes buy</h2>
+<p class="sub" id="c4sub"></p>
+<svg class="ch" id="c4" role="img" aria-label="Value of information by panel size"></svg><div class="tip" id="tip4"></div></div>
+<div class="panel"><h2>Also budget for</h2>
+<p class="sub">Shown apart from hardware. The same figures are used for both kinds of home until each is costed.</p>
+<p style="margin:10px 0 4px">Installation, once</p><p class="big" style="font-size:32px" id="inst">–</p>
+<p style="margin:14px 0 4px">Running, every month</p><p class="big" style="font-size:32px" id="run">–</p>
+<p class="sub" style="margin-top:10px">Tk 850 a home to install; Tk 400 stipend and Tk 50 mobile data a home a month.</p></div>
+</section>
+
+<style>
+.how{border-top:1px solid var(--rule);margin-top:10px;padding:26px 0 40px}
+.how h2{font-size:30px;margin:0 0 12px}
+.how ol{padding-left:22px;max-width:78ch;color:var(--soft)}.how li{margin:0 0 10px}.how b{color:var(--ink)}
+.how details{margin-top:18px;max-width:78ch;color:var(--soft);font-size:15px}
+.how summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center}
+.how ul{padding-left:20px}
+</style>
+<section class="wrap how">
+<h2>How the value is worked out</h2>
+<ol>
+<li><b>Today, a coin flip.</b> With no usable audience data, any channel or slot could be reaching anywhere from 0% to 10% of a brand's target group, and anywhere from none to all of those viewers could actually be looking at the screen. Choosing between two options is a guess.</li>
+<li><b>The panel shows who is watching.</b> Every home reports which of its members are in the room. Camera homes also report who is facing the screen. Camera-free homes name between 47% and 91% of their viewers; the rest are counted but can't be placed in a target group.</li>
+<li><b>Better data, fewer wrong picks.</b> With the panel's numbers, the buyer picks the option that really reaches more attentive target viewers more often. The value is the extra audience bought, in taka, averaged over many such choices. Statisticians call this the expected value of sample information.</li>
+<li><b>Each home adds less than the last.</b> The first hundred homes settle most of the guesswork; later homes sharpen it. The value can never pass perfect information, which here is 48% of the budget.</li>
+</ol>
+<details><summary>Figures and sources</summary>
+<ul>
+<li>Target group in the model: women aged 25 to 39, 12.4% of people (BBS Census 2022: 2.11 crore of 16.98 crore), about 0.49 per home at 3.98 people a home (BBS Census 2022).</li>
+<li>A typical option reaches 5% of the target group, the worked example in the Telescreen business plan.</li>
+<li>Camera-free recognition, 47% to 91%: the share of crossings whose measured height and weight fall inside the naming window when the unit's errors equal the design's bench pass marks (2.0 kg, 2.5 cm) or half of them. Voice matching can only add to this. Nothing has been measured in homes yet. Camera homes are treated as naming everyone; their own error has not been measured either.</li>
+<li>Hardware per home, parts at Bangladeshi retail prices: camera unit Tk 9,260; camera-free unit Tk 29,231 (design doc and bill of materials, Dec 2026).</li>
+<li>TV ad spend about Tk 2,000 crore a year: an ad market of about Tk 4,000 crore with TV at almost half (The Financial Express). 39 private channels on air (bdnews24, June 2026).</li>
+<li>Advertiser and agency budgets are rough estimates (1% and 10% of national TV ad spend). Type your own.</li>
+<li>Calculated by simulating 200,000 pairs of choices for each panel make-up; the page interpolates between pre-computed points.</li>
+</ul></details>
+</section>
+
+<script>
+{
+const TB={"grid":[0,2,5,10,20,35,50,75,100,150,200,300,400,600,800,1000,1300,1700,2100,2500],"T":[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.04523,0.07801,0.07801,0.07801,0.07801,0.07801,0.07801,0.07801,0.07801,0.07801,0.07801,0.07801,0.07801,0.07801,0.07801,0.07801,0.07801,0.07801,0.07801,0.07801],[0.08997,0.11039,0.14153,0.14153,0.14153,0.14153,0.14153,0.14153,0.14153,0.14153,0.14153,0.14153,0.14153,0.14153,0.14153,0.14153,0.14153,0.14153,0.14153,0.14153],[0.12478,0.13944,0.16543,0.19574,0.19574,0.19574,0.19574,0.19574,0.19574,0.19574,0.19574,0.19574,0.19574,0.19574,0.19574,0.19574,0.19574,0.19574,0.19574,0.19574],[0.1684,0.18371,0.20639,0.22777,0.25504,0.25504,0.25504,0.25504,0.25504,0.25504,0.25504,0.25504,0.25504,0.25504,0.25504,0.25504,0.25504,0.25504,0.25504,0.25504],[0.20622,0.22098,0.24126,0.25884,0.28216,0.30778,0.30778,0.30778,0.30778,0.30778,0.30778,0.30778,0.30778,0.30778,0.30778,0.30778,0.30778,0.30778,0.30778,0.30778],[0.23112,0.24281,0.25986,0.27781,0.30086,0.32537,0.33977,0.33977,0.33977,0.33977,0.33977,0.33977,0.33977,0.33977,0.33977,0.33977,0.33977,0.33977,0.33977,0.33977],[0.25613,0.26767,0.28383,0.30097,0.3231,0.34602,0.35943,0.37526,0.37526,0.37526,0.37526,0.37526,0.37526,0.37526,0.37526,0.37526,0.37526,0.37526,0.37526,0.37526],[0.27077,0.28262,0.29895,0.31568,0.33603,0.35795,0.37179,0.38704,0.39722,0.39722,0.39722,0.39722,0.39722,0.39722,0.39722,0.39722,0.39722,0.39722,0.39722,0.39722],[0.2882,0.29975,0.31545,0.33156,0.35186,0.3734,0.38613,0.40096,0.4107,0.42162,0.42162,0.42162,0.42162,0.42162,0.42162,0.42162,0.42162,0.42162,0.42162,0.42162],[0.29803,0.30936,0.32444,0.34005,0.35998,0.38132,0.39413,0.40871,0.41818,0.42894,0.43517,0.43517,0.43517,0.43517,0.43517,0.43517,0.43517,0.43517,0.43517,0.43517],[0.3081,0.31903,0.33344,0.3493,0.36917,0.38953,0.4024,0.41681,0.42624,0.43667,0.44284,0.44955,0.44955,0.44955,0.44955,0.44955,0.44955,0.44955,0.44955,0.44955],[0.31332,0.32402,0.33812,0.35381,0.37396,0.39394,0.4066,0.42112,0.43045,0.44096,0.44701,0.45352,0.45694,0.45694,0.45694,0.45694,0.45694,0.45694,0.45694,0.45694],[0.31912,0.32962,0.34326,0.35898,0.37908,0.3986,0.41114,0.42532,0.43454,0.44524,0.45113,0.45752,0.46113,0.46453,0.46453,0.46453,0.46453,0.46453,0.46453,0.46453],[0.32233,0.33269,0.34624,0.36194,0.38179,0.4011,0.4133,0.42772,0.43675,0.44729,0.45304,0.45953,0.46318,0.46662,0.46842,0.46842,0.46842,0.46842,0.46842,0.46842],[0.32428,0.33452,0.34818,0.36348,0.38339,0.40263,0.41473,0.42906,0.43817,0.44855,0.45433,0.46086,0.46436,0.46784,0.46962,0.47078,0.47078,0.47078,0.47078,0.47078],[0.32605,0.33623,0.34973,0.36469,0.3848,0.40411,0.41593,0.43041,0.43934,0.44983,0.45542,0.46197,0.46558,0.46904,0.4708,0.47191,0.4729,0.4729,0.4729,0.4729],[0.32749,0.33753,0.35084,0.36611,0.38615,0.405,0.41711,0.43142,0.44034,0.45074,0.45643,0.46297,0.4665,0.47,0.47168,0.47282,0.47384,0.47459,0.47459,0.47459],[0.32821,0.33823,0.35169,0.36692,0.38678,0.40557,0.41776,0.43213,0.44092,0.4513,0.45711,0.46357,0.46711,0.47057,0.47226,0.47344,0.47442,0.47521,0.47568,0.47568],[0.32866,0.33863,0.35232,0.36749,0.38721,0.40596,0.41816,0.43251,0.44137,0.45171,0.45752,0.464,0.46747,0.47095,0.47268,0.47383,0.47484,0.4756,0.47612,0.47646]],"evpi":0.48148};
+const G=TB.grid,T=TB.T,EVPI=TB.evpi;
+const TP=3.98*(7.91+6.46+6.68)/169.828909;
+const CAM=9260,FREE=29231,INST=850,RUN=450,RLO=0.47,RHI=0.91;
+const WHO=[
+{id:"advertiser",tab:"Advertiser",nm:"an advertiser",lab:"Your yearly TV budget",def:20,dec:"A brand deciding which of two channels or slots gets the next slice of its TV budget, to reach the most women aged 25–39 who are actually watching.",note:"Rough starting figure: 1% of Bangladesh's ~Tk 2,000 crore TV ad spend. Type your own."},
+{id:"agency",tab:"Media agency",nm:"a media agency",lab:"TV billings you plan each year",def:200,dec:"An agency making the same choice across all the TV money it plans and buys for its clients.",note:"Rough starting figure: 10% of Bangladesh's ~Tk 2,000 crore TV ad spend. Type your own."},
+{id:"channel",tab:"TV channel",nm:"a TV channel",lab:"Your yearly ad revenue",def:51,dec:"A channel deciding which of two programmes goes in a slot, to win the most attentive target viewers and the ad money that follows them.",note:"Starting figure: ~Tk 2,000 crore of TV ad spend shared across 39 private channels on air (FE; bdnews24). Type your own."}];
+const st={who:0,bud:WHO.map(w=>w.def)};
+const $=i=>document.getElementById(i);
+const seg=x=>{x=Math.min(Math.max(x,0),G[G.length-1]);let i=0;while(i<G.length-2&&x>=G[i+1])i++;return[i,(x-G[i])/(G[i+1]-G[i])]};
+const f=(P,A)=>{A=Math.min(A,P);const[i,u]=seg(P),[j,v]=seg(A);return(1-u)*(1-v)*T[i][j]+u*(1-v)*T[i+1][j]+(1-u)*v*T[i][j+1]+u*v*T[i+1][j+1]};
+const val=(n,s,r)=>{if(n<=0)return 0;const c=s*n,o=n-c;return Math.max(0,f(TP*(c+r*o),TP*c))};
+const cost=(n,s)=>s*n*CAM+(n-s*n)*FREE;
+const fmtN=x=>Math.round(x).toLocaleString('en-IN');
+const trim=t=>t.includes('.')?t.replace(/\.?0+$/,''):t;
+const tk=x=>{const a=Math.abs(x);if(a>=1e7)return"Tk "+trim((x/1e7).toFixed(a>=1e9?0:a>=1e8?1:2))+" crore";if(a>=1e5)return"Tk "+(x/1e5).toFixed(1).replace(/\.0$/,'')+" lakh";return"Tk "+fmtN(x)};
+const rng=(a,b)=>{const A=tk(a),B=tk(b);return A===B?A:A.replace(/ (crore|lakh)$/,m=>B.endsWith(m)?"":m)+"–"+B.replace(/^Tk /,'')};
+const recShare=n=>{const full=val(n,1,1);for(let k=0;k<=100;k++)if(val(n,k/100,RLO)>=0.95*full-1e-9)return k;return 100};
+// tabs
+$("tabs").innerHTML=WHO.map((w,i)=>`<button role="tab" id="tab-${w.id}" aria-selected="${i===0}">${w.tab}</button>`).join('');
+WHO.forEach((w,i)=>$("tab-"+w.id).addEventListener('click',()=>{st.who=i;history.replaceState(null,'','#'+w.id);setWho();draw()}));
+function setWho(){const w=WHO[st.who];WHO.forEach((x,i)=>$("tab-"+x.id).setAttribute('aria-selected',i===st.who));$("decision").textContent=w.dec;$("budLab").textContent=w.lab;$("budNote").textContent=w.note;$("bud").value=st.bud[st.who]}
+$("bud").addEventListener('input',e=>{const v=parseFloat(e.target.value);st.bud[st.who]=isFinite(v)&&v>=0?v:0;draw()});
+// charts
+const NS="http://www.w3.org/2000/svg";
+function chart(svg,tip,o){
+ const W=svg.clientWidth||600,H=svg.clientHeight||300,m={l:50,r:24,t:12,b:34},w=W-m.l-m.r,h=H-m.t-m.b;
+ const xs=o.x,X=v=>m.l+(v-xs[0])/(xs[xs.length-1]-xs[0])*w;
+ let ymax=o.ymax||Math.max(1e-9,...o.series.flatMap(s=>s.hi||s.y));const nice=niceMax(ymax),Y=v=>m.t+h-v/nice*h;
+ let g=`<g font-size="12" fill="var(--mute)">`;
+ const nt=tickN(nice);for(let k=0;k<=nt;k++){const v=nice*k/nt,y=Y(v);g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${y}" y2="${y}" stroke="var(--rule)" stroke-width="1"/><text x="${m.l-8}" y="${y+4}" text-anchor="end">${o.yf(v)}</text>`}
+ o.xt.forEach(v=>{g+=`<text x="${X(v)}" y="${H-10}" text-anchor="middle">${o.xf(v)}</text>`});g+=`</g>`;
+ const path=a=>a.map((v,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+ o.series.forEach(s=>{
+  if(s.lo){g+=`<path d="${path(s.hi)}L${s.lo.map((v,i)=>X(xs[i]).toFixed(1)+' '+Y(v).toFixed(1)).reverse().join('L')}Z" fill="${s.fill}"/><path d="${path(s.hi)}" fill="none" stroke="${s.c}" stroke-width="2"/><path d="${path(s.lo)}" fill="none" stroke="${s.c}" stroke-width="2"/>`}
+  else g+=`<path d="${path(s.y)}" fill="none" stroke="${s.c}" stroke-width="2" ${s.dash?'stroke-dasharray="6 5"':''}/>`;
+  if(s.label){const a=s.hi||s.y,i=s.li??a.length-1;g+=`<text x="${Math.min(X(xs[i]),m.l+w)-4}" y="${Y(a[i])-8}" text-anchor="end" font-size="12" fill="var(--soft)">${s.label}</text>`}
+ });
+ if(o.rec!=null){const x=X(o.rec),y=Y(o.recY);g+=`<circle cx="${x}" cy="${y}" r="6" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/><text x="${x+(o.rec>(xs[0]+xs[xs.length-1])/2?-10:10)}" y="${y+22}" text-anchor="${o.rec>(xs[0]+xs[xs.length-1])/2?'end':'start'}" font-size="12" fill="var(--acc)">${o.recL}</text>`}
+ if(o.mark!=null){const x=X(o.mark);g+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t+h}" stroke="var(--ink)" stroke-width="1.5"/>`}
+ g+=`<line id="${svg.id}x" x1="0" x2="0" y1="${m.t}" y2="${m.t+h}" stroke="var(--soft)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent"/>`;
+ svg.innerHTML=g;
+ const cross=svg.querySelector('#'+svg.id+'x'),hit=svg.lastElementChild;
+ const move=e=>{const r=svg.getBoundingClientRect(),px=e.clientX-r.left;let i=Math.round((px-m.l)/w*(xs.length-1));i=Math.max(0,Math.min(xs.length-1,i));const x=X(xs[i]);cross.setAttribute('x1',x);cross.setAttribute('x2',x);cross.setAttribute('opacity',1);tip.innerHTML=o.tt(i);tip.style.opacity=1;const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(x+svg.offsetLeft+12,0),svg.offsetLeft+W-tw)+"px";tip.style.top=(svg.offsetTop+m.t)+"px"};
+ hit.addEventListener('pointermove',move);hit.addEventListener('pointerleave',()=>{cross.setAttribute('opacity',0);tip.style.opacity=0});
+}
+function tickN(v){const r=v/Math.pow(10,Math.floor(Math.log10(v))+1e-9);return Math.abs(r-2)<1e-6?4:5}
+function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v))),r=v/p;return(r<=1?1:r<=2?2:r<=2.5?2.5:r<=5?5:10)*p}
+const S=Array.from({length:101},(_,k)=>k/100);
+function draw(){
+ const n=+$("n").value,s=+$("s").value/100,B=st.bud[st.who]*1e7,nc=Math.round(s*n),nf=n-nc;
+ $("nOut").textContent=fmtN(n);$("sOut").textContent=Math.round(s*100)+"%";
+ $("barC").style.flex=Math.max(s,0.0001);$("barF").style.flex=Math.max(1-s,0.0001);
+ $("barC").textContent=s>0.12?fmtN(nc)+" camera":"";$("barF").textContent=s<0.88?fmtN(nf)+" camera-free":"";
+ const lo=val(n,s,RLO)*B,hi=val(n,s,RHI)*B;
+ $("tV").textContent=rng(lo,hi);$("tVs").textContent=`${(val(n,s,RLO)*100).toFixed(1)}–${(val(n,s,RHI)*100).toFixed(1)}% of the budget; perfect information would be ${(EVPI*100).toFixed(0)}%`;
+ $("tC").textContent=tk(cost(n,s));$("tCs").textContent=`${fmtN(nc)} × Tk 9,260 + ${fmtN(nf)} × Tk 29,231`;
+ $("tP").textContent=fmtN(nc)+" homes";
+ $("tU").textContent=nf?`${fmtN(nf*(1-RHI))}–${fmtN(nf*(1-RLO))} homes`:"None";$("tUs").textContent=nf?`9–53% of the viewers in ${fmtN(nf)} camera-free homes`:"No camera-free homes";
+ $("inst").textContent=tk(n*INST);$("run").textContent=tk(n*RUN);
+ const rk=n?recShare(n):0;
+ $("recTxt").innerHTML=n?`<strong>Recommended at ${fmtN(n)} homes: ${rk}% camera (${fmtN(Math.round(rk/100*n))} homes).</strong> That is the smallest camera share that keeps 95% of the all-camera value, even if camera-free homes name only 47% of their viewers.`:"Set a panel size to see a recommendation.";
+ $("recBtn").onclick=()=>{$("s").value=rk;draw()};
+ // chart 1
+ const L=S.map(x=>val(n,x,RLO)*B/1e7),Hh=S.map(x=>val(n,x,RHI)*B/1e7),E=S.map(()=>EVPI*B/1e7);
+ $("c1sub").textContent=`Share of homes with a camera (across), Tk crore a year (up), at ${fmtN(n)} homes, for ${WHO[st.who].nm}`;
+ chart($("c1"),$("tip1"),{x:S,xt:[0,.25,.5,.75,1],xf:v=>Math.round(v*100)+"%",yf:v=>v>=100?v.toFixed(0):v>=10?v.toFixed(0):v.toFixed(1),ymax:Math.max(...E)*1.02,
+  series:[{y:E,c:"var(--mute)",dash:1},{lo:L,hi:Hh,c:"var(--acc)",fill:"rgba(255,208,0,.28)"}],mark:s,rec:n?rk/100:null,recY:n?val(n,rk/100,RLO)*B/1e7:0,recL:`Recommended ${rk}%`,
+  tt:i=>`<b>${i}% camera</b><br>Value ${rng(L[i]*1e7,Hh[i]*1e7)} a year<br>Perfect information ${tk(E[i]*1e7)}`});
+ // chart 2
+ const C=S.map(x=>cost(n,x)/1e7);
+ chart($("c2"),$("tip2"),{x:S,xt:[0,.5,1],xf:v=>Math.round(v*100)+"%",yf:v=>v.toFixed(v<10?1:0),series:[{y:C,c:"var(--soft)"}],mark:s,tt:i=>`<b>${i}% camera</b><br>Hardware ${tk(C[i]*1e7)}`});
+ // chart 3
+ const P=S.map(x=>x*n),Ul=S.map(x=>(1-x)*n*(1-RHI)),Uh=S.map(x=>(1-x)*n*(1-RLO));
+ chart($("c3"),$("tip3"),{x:S,xt:[0,.5,1],xf:v=>Math.round(v*100)+"%",yf:v=>fmtN(v),ymax:Math.max(n,1),series:[{y:P,c:"var(--cam)"},{lo:Ul,hi:Uh,c:"var(--free)",fill:"rgba(23,146,170,.3)"}],mark:s,
+  tt:i=>`<b>${i}% camera</b><br>Camera homes ${fmtN(P[i])}<br>Unnamed: ${fmtN(Ul[i])}–${fmtN(Uh[i])} homes' worth`});
+ // chart 4
+ const N=Array.from({length:101},(_,k)=>k*50),L4=N.map(x=>val(x,s,RLO)*B/1e7),H4=N.map(x=>val(x,s,RHI)*B/1e7);
+ const d100l=(val(n+100,s,RLO)-val(n,s,RLO))*B,d100h=(val(n+100,s,RHI)-val(n,s,RHI))*B;
+ $("c4sub").textContent=`Homes in the panel (across), Tk crore a year (up), at ${Math.round(s*100)}% camera. `+(n<5000?`The next 100 homes would add about ${rng(Math.min(d100l,d100h),Math.max(d100l,d100h))} a year.`:"");
+ chart($("c4"),$("tip4"),{x:N,xt:[0,1000,2000,3000,4000,5000],xf:v=>fmtN(v),yf:v=>v>=10?v.toFixed(0):v.toFixed(1),ymax:EVPI*B/1e7*1.02,series:[{y:N.map(()=>EVPI*B/1e7),c:"var(--mute)",dash:1},{lo:L4,hi:H4,c:"var(--acc)",fill:"rgba(255,208,0,.28)"}],mark:n,
+  tt:i=>`<b>${fmtN(N[i])} homes</b><br>Value ${rng(L4[i]*1e7,H4[i]*1e7)} a year`});
+}
+["n","s"].forEach(id=>$(id).addEventListener('input',draw));
+const h=location.hash.slice(1),hi=WHO.findIndex(w=>w.id===h);if(hi>=0)st.who=hi;
+setWho();draw();
+const ro=new ResizeObserver(()=>draw());["c1","c2","c3","c4"].forEach(i=>ro.observe($(i)));
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
